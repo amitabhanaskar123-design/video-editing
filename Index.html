@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northreel — Ad agency</title>
+<meta name="description" content="Northreel is an advertising studio making ad films, reels and social campaigns for brands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   Confident, loud-but-tidy ad studio. Short sentences, plain verbs.
+IDEA    The page behaves like a roadside billboard and a broadcast tally light: huge condensed lettering on flat ultramarine, a red "on air" dot when something plays.
+PICTURE Hero: three tilted screens (16:9 film, 9:16 reel, 1:1 post) stacked like ad formats, one playing.
+COLOUR  Ultramarine #2B2FE0 dominant bands, paper white, ink #121424, tally red #FF4632 accent, periwinkle #E6E7FF support.
+TYPE    Big Shoulders Display (billboard condensed) for headlines, Instrument Sans for everything else.
+LAYOUT  Flexbox only (imports cleanly into Framer Stacks). Content max 1240px, full-width colour bands.
+*/
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1120);
+  --ink:light-dark(#121424,#eef0ff);
+  --soft:light-dark(#555a75,#a9adc9);
+  --blue:#2b2fe0;
+  --blue-deep:light-dark(#1c1fa8,#1a1d8f);
+  --peri:light-dark(#e6e7ff,#1b1e3a);
+  --red:#ff4632;
+  --line:light-dark(#d9dbee,#2a2e4f);
+  --card:light-dark(#ffffff,#161932);
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wrap{max-width:1240px;margin:0 auto;width:100%}
+.band{padding:clamp(48px,7vw,104px) max(5vw,18px)}
+.blue{background:var(--blue);color:#fff}
+.peri{background:var(--peri)}
+
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.95;margin:0;text-wrap:balance;letter-spacing:.005em}
+h1{font-size:clamp(56px,9vw,128px)}
+h2{font-size:clamp(40px,5.4vw,72px)}
+h3{font-size:clamp(26px,2.6vw,34px);line-height:1.05}
+p{margin:0;max-width:62ch}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--text);text-decoration:none;border:2px solid currentColor;cursor:pointer;background:transparent;color:inherit}
+.btn.solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn.solid:hover{background:#e8341f;border-color:#e8341f}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+.live .dot{animation:blink 1.4s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;padding:0 max(5vw,18px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;font:800 28px/1 var(--display);text-decoration:none;letter-spacing:.01em}
+.links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:16px}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links a[aria-current=page]{background:#fff;color:var(--blue)}
+.links .btn{margin-left:6px;min-height:44px;padding:0 18px}
+@media(max-width:600px){.links .btn{display:none}.links a{padding:10px 10px}.logo{font-size:24px}}
+
+/* Footer */
+.foot{background:var(--ink);color:light-dark(#e9eaf6,#121424);padding:56px max(5vw,18px) 28px}
+.foot{--fsoft:light-dark(#a8abc6,#4a4e6d)}
+.foot .wrap{display:flex;flex-direction:column;gap:40px}
+.foot .top{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
+.foot .col{display:flex;flex-direction:column;gap:8px;min-width:160px}
+.foot .col a{text-decoration:none}
+.foot .col a:hover{text-decoration:underline}
+.foot small{color:var(--fsoft);font-size:14px}
+.foot .big{font:800 clamp(44px,8vw,110px)/.9 var(--display)}
+.foot .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid rgba(160,165,200,.3);padding-top:20px}
+.sample{font-size:13px;color:var(--soft)}
+.blue .sample{color:#c9cbff}
+
+/* Work cards (home + work page) */
+.cards{display:flex;flex-wrap:wrap;gap:24px}
+.work-card{flex:1 1 300px;max-width:calc((100% - 48px)/3);display:flex;flex-direction:column;gap:14px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.poster{position:relative;display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background-color:var(--blue-deep);background-size:cover;background-position:center}
+.work-card.instagram .poster{background-image:linear-gradient(140deg,#ff4632 0%,#c3249a 55%,#2b2fe0 100%)}
+.work-card.facebook .poster{background-image:linear-gradient(140deg,#2b2fe0 0%,#1a5bff 60%,#6ea0ff 100%)}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,12,40,.55))}
+.play{position:absolute;z-index:1;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(10,12,60,.35);transition:transform .2s}
+.play::before{content:"";position:absolute;left:27px;top:21px;border-left:20px solid var(--red);border-top:13px solid transparent;border-bottom:13px solid transparent}
+.work-card:hover .play,.work-card:focus-visible .play{transform:scale(1.1)}
+.tag{position:absolute;z-index:1;left:14px;bottom:14px;background:#fff;color:#121424;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px}
+.meta{display:flex;flex-direction:column;gap:2px}
+.cat{font-size:14px;color:var(--soft);font-weight:600}
+.wt{font:800 26px/1.05 var(--display)}
+.cl{font-size:15px;color:var(--soft)}
+
+.player{position:fixed;inset:0;z-index:50;background:rgba(8,10,35,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.player[hidden]{display:none}
+.player-box{background:var(--bg);color:var(--ink);border-radius:20px;width:min(960px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;overflow:hidden}
+.player-head{display:flex;align-items:center;gap:12px;padding:14px 16px 14px 20px}
+.player-head h3{flex:1;font-size:26px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--peri);color:var(--ink);font-size:18px;cursor:pointer}
+.frame{background:#000;display:flex;justify-content:center;overflow:hidden}
+.frame iframe{border:0;display:block;background:#000}
+.frame.wide iframe{width:100%;aspect-ratio:16/9}
+.frame.tall iframe{height:min(72vh,720px);aspect-ratio:9/16;width:auto;max-width:100%}
+.frame.empty{color:#fff;padding:60px 24px;text-align:center}
+.frame code{background:rgba(255,255,255,.15);padding:2px 6px;border-radius:6px}
+.player-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:1000px){.work-card{max-width:calc((100% - 24px)/2)}}
+@media(max-width:640px){.work-card{max-width:100%}}
+[hidden]{display:none!important}
+@media(max-width:600px){.links{flex-wrap:nowrap;gap:2px}.links a{padding:9px 10px;font-size:15px}.logo{font-size:22px}.nav .wrap{gap:8px}}
+
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#home"><span class="dot"></span>Northreel</a>
+    <nav class="links" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+      <a class="btn solid" href="#contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===================== HOME PAGE ===================== -->
+<main data-page="home">
+
+<!-- HERO -->
+<style>
+.hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(32px,5vw,72px)}
+.hero-copy{flex:1 1 440px;display:flex;flex-direction:column;gap:28px}
+.hero-copy .row{display:flex;flex-wrap:wrap;gap:12px}
+.onair{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px}
+.stage{flex:1 1 420px;position:relative;aspect-ratio:1/1;max-width:560px}
+.scr{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(8,10,60,.45),0 0 0 6px #121424}
+.scr.film{left:0;top:14%;width:78%;aspect-ratio:16/9;transform:rotate(-4deg);background:linear-gradient(160deg,#ffb36b 0%,#ff4632 45%,#7a1a6e 100%)}
+.scr.film::before{content:"";position:absolute;left:8%;right:8%;bottom:0;height:42%;background:#121424;clip-path:polygon(0 100%,18% 30%,32% 62%,52% 10%,72% 58%,86% 34%,100% 100%)}
+.scr.film .sun{position:absolute;right:20%;top:18%;width:20%;aspect-ratio:1;border-radius:50%;background:#fff3c8}
+.scr.film .rec{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);color:#fff;font:700 12px/1 var(--text);padding:6px 9px;border-radius:99px}
+.scr.film .bar{position:absolute;left:12px;right:12px;bottom:12px;height:5px;border-radius:9px;background:rgba(255,255,255,.35)}
+.scr.film .bar i{display:block;width:62%;height:100%;border-radius:9px;background:#fff}
+.scr.reel{right:2%;top:2%;width:36%;aspect-ratio:9/16;transform:rotate(6deg);background:linear-gradient(180deg,#e6e7ff 0%,#9ea2ff 100%)}
+.scr.reel .story{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:4px}
+.scr.reel .story i{flex:1;height:3px;border-radius:3px;background:rgba(18,20,36,.25)}
+.scr.reel .story i:first-child{background:#121424}
+.scr.reel .bottle{position:absolute;left:30%;right:30%;top:24%;bottom:26%;border-radius:22px 22px 14px 14px;background:linear-gradient(90deg,#ff4632,#ff7a5c 40%,#ff4632)}
+.scr.reel .bottle::before{content:"";position:absolute;left:28%;right:28%;top:-14%;height:16%;border-radius:6px 6px 0 0;background:#121424}
+.scr.reel .cap{position:absolute;left:10px;right:10px;bottom:12px;height:8px;border-radius:5px;background:#121424;box-shadow:0 -14px 0 -1px rgba(18,20,36,.35)}
+.scr.post{left:22%;bottom:0;width:44%;aspect-ratio:1/1;transform:rotate(-1deg);background:#fff;display:flex;align-items:center;justify-content:center}
+.scr.post b{font:900 clamp(30px,5.5vw,62px)/.9 var(--display);color:var(--blue);text-align:center}
+.scr.post b span{color:var(--red);display:block}
+.scr.post .heart{position:absolute;right:12px;bottom:12px;width:22px;height:22px;background:var(--red);clip-path:path("M11 20 L2 11 A5 5 0 0 1 11 4 A5 5 0 0 1 20 11 Z")}
+@media(max-width:600px){.stage{max-width:420px;margin:0 auto}}
+</style>
+<section class="band blue hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="onair live"><span class="dot"></span>Now booking January shoots</span>
+      <h1>Ads people stop scrolling for.</h1>
+      <p class="lead">We script, shoot and edit ad films, reels and social campaigns for brands that need to be seen this week, not next quarter.</p>
+      <div class="row">
+        <a class="btn solid" href="#work">See our work</a>
+        <a class="btn ghost" href="#contact">Book a call</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="scr film"><span class="sun"></span><span class="rec"><span class="dot"></span>REC</span><span class="bar"><i></i></span></div>
+      <div class="scr reel"><span class="story"><i></i><i></i><i></i></span><span class="bottle"></span><span class="cap"></span></div>
+      <div class="scr post"><b>50%<span>off</span></b><span class="heart"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<style>
+.services .wrap{display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,80px)}
+.services .intro{flex:1 1 300px;display:flex;flex-direction:column;gap:18px;align-self:flex-start}
+.svc-list{flex:2 1 520px;display:flex;flex-direction:column}
+.svc{display:flex;gap:20px;padding:28px 0;border-top:2px solid var(--ink)}
+.svc:last-child{border-bottom:2px solid var(--ink)}
+.tick{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);position:relative;margin-top:2px}
+.tick::after{content:"";position:absolute;left:12px;top:7px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.svc div{display:flex;flex-direction:column;gap:8px}
+.svc p{color:var(--soft)}
+</style>
+<section class="band services">
+  <div class="wrap">
+    <div class="intro">
+      <h2>What we make</h2>
+      <p class="lead">One team from idea to final cut, so your campaign keeps the same voice on every screen.</p>
+    </div>
+    <div class="svc-list">
+      <div class="svc"><span class="tick"></span><div><h3>Ad films and commercials</h3><p>15 to 60 second films for YouTube, OTT and TV. Concept, script, casting, shoot and post.</p></div></div>
+      <div class="svc"><span class="tick"></span><div><h3>Reels and short-form content</h3><p>Vertical videos built for Instagram and Facebook: hooks in the first two seconds, captions on, sound optional.</p></div></div>
+      <div class="svc"><span class="tick"></span><div><h3>Social media management</h3><p>Monthly content calendars, posting, community replies and a report you can read in five minutes.</p></div></div>
+      <div class="svc"><span class="tick"></span><div><h3>Performance ad campaigns</h3><p>Meta and YouTube ads with several cuts of each creative, so we can keep what sells and drop what doesn't.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<style>
+.process .wrap{display:flex;flex-direction:column;gap:40px}
+.steps{display:flex;flex-wrap:wrap;gap:0}
+.step{flex:1 1 200px;display:flex;flex-direction:column;gap:10px;padding:24px 24px 24px 0;border-top:6px solid var(--blue)}
+.step b{font:900 64px/.9 var(--display);color:var(--blue)}
+.step h3{font-size:28px}
+.step p{color:var(--soft);font-size:16px}
+</style>
+<section class="band peri process">
+  <div class="wrap">
+    <h2>From brief to live ad in five steps</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Brief</h3><p>A 30-minute call on the product, audience, budget and launch date.</p></div>
+      <div class="step"><b>2</b><h3>Script</h3><p>Two or three concepts with scripts and storyboards. You pick one.</p></div>
+      <div class="step"><b>3</b><h3>Shoot</h3><p>Crew, location, cast and props handled by us, in studio or on site.</p></div>
+      <div class="step"><b>4</b><h3>Edit</h3><p>Cuts for every format: 16:9 film, 9:16 reel and 1:1 post.</p></div>
+      <div class="step"><b>5</b><h3>Launch</h3><p>We post and run the ads, then share what worked.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED WORK -->
+<style>
+.featured .wrap{display:flex;flex-direction:column;gap:36px}
+.featured .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+</style>
+<section class="band featured">
+  <div class="wrap">
+    <div class="head">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h2>Recent work</h2>
+        <p class="sample">Sample videos shown until you add your own links.</p>
+      </div>
+      <a class="btn" href="#work">See all work</a>
+    </div>
+    <div class="cards" id="featured"></div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<style>
+.inds .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.inds h3{font-size:24px;margin-right:12px}
+.inds span{font:800 clamp(24px,3vw,38px)/1 var(--display);color:var(--blue)}
+</style>
+<section class="band inds" style="padding-top:0">
+  <div class="wrap">
+    <h3>Industries we work with</h3>
+    <span>Fashion</span><span>Food and drink</span><span>Real estate</span><span>Education</span><span>D2C brands</span><span>Healthcare</span>
+  </div>
+</section>
+
+<!-- CTA -->
+<style>
+.cta .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+.cta h2{font-size:clamp(48px,7vw,104px);max-width:12ch}
+.cta .side{display:flex;flex-direction:column;gap:20px;flex:0 1 380px}
+</style>
+<section class="band blue cta">
+  <div class="wrap">
+    <h2>Got a launch coming up?</h2>
+    <div class="side">
+      <p class="lead">Tell us the date and the budget. We'll reply within one working day with an idea and a quote.</p>
+      <a class="btn solid" href="#contact" style="align-self:flex-start">Start a project</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== WORK PAGE ===================== -->
+<main data-page="work" hidden>
+
+<!-- PAGE HEADER + LINK PREVIEW -->
+<style>
+.whead .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px}
+.whead .copy{flex:1 1 420px;display:flex;flex-direction:column;gap:20px}
+.try{flex:1 1 380px;max-width:520px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.1);padding:20px;border-radius:18px}
+.try label{font-weight:600}
+.try .row{display:flex;gap:8px;flex-wrap:wrap}
+.try input{flex:1 1 220px;min-height:48px;border-radius:999px;border:0;padding:0 18px;font:16px var(--text);color:#121424;background:#fff}
+.try .err{color:#ffd0c9;font-size:14px;min-height:1.4em}
+.try small{color:#c9cbff;font-size:14px}
+</style>
+<section class="band blue whead">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Our work</h1>
+      <p class="lead">Ad films, reels and social videos. Click any card to play it here without leaving the page.</p>
+    </div>
+    <form class="try" id="tryForm" novalidate>
+      <label for="tryUrl">Preview any video link</label>
+      <div class="row">
+        <input id="tryUrl" type="url" placeholder="Paste a YouTube, Instagram or Facebook link" autocomplete="off">
+        <button class="btn solid" type="submit">Play</button>
+      </div>
+      <span class="err" id="tryErr" role="status"></span>
+      <small>Handy for checking a link before you add it to the work list.</small>
+    </form>
+  </div>
+</section>
+
+<!-- FILTER + GRID -->
+<style>
+.grid-sec .wrap{display:flex;flex-direction:column;gap:32px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip i{font-style:normal;font-size:14px;opacity:.7}
+.empty-msg{padding:40px 0;color:var(--soft)}
+</style>
+<section class="band grid-sec">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+      <div class="filters" id="filters" role="group" aria-label="Filter by platform"></div>
+      <p class="sample">Sample videos are Blender open films. Swap in your own links in works.js.</p>
+    </div>
+    <div class="cards" id="grid"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<style>
+.cta2 .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+.cta2 h2{max-width:14ch}
+</style>
+<section class="band peri cta2">
+  <div class="wrap">
+    <h2>Want a video like these for your brand?</h2>
+    <a class="btn solid" href="#contact">Start a project</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== CONTACT PAGE ===================== -->
+<main data-page="contact" hidden>
+
+<style>
+.contact .wrap{display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,80px);align-items:flex-start}
+.c-info{flex:1 1 340px;display:flex;flex-direction:column;gap:28px}
+.c-list{display:flex;flex-direction:column}
+.c-item{display:flex;flex-direction:column;gap:4px;padding:18px 0;border-top:1px solid rgba(255,255,255,.35)}
+.c-item small{color:#c9cbff;font-size:14px}
+.c-item a,.c-item span{font:800 28px/1.1 var(--display);text-decoration:none}
+.c-item a:hover{text-decoration:underline}
+.c-form{flex:1.3 1 420px;background:var(--bg);color:var(--ink);border-radius:24px;padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:20px;box-shadow:0 30px 60px rgba(8,10,60,.35)}
+.c-form h2{font-size:clamp(34px,4vw,48px)}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.f legend{font-weight:600;font-size:15px}
+.f input,.f select,.f textarea{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:16px var(--text);background:var(--bg);color:var(--ink);width:100%}
+.f textarea{min-height:130px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--blue);outline:none}
+.f .bad{border-color:var(--red)}
+.f .msg{color:var(--red);font-size:14px;min-height:0}
+.pair{display:flex;flex-wrap:wrap;gap:16px}
+.pair .f{flex:1 1 200px}
+fieldset.f{border:0;padding:0;margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500}
+.opts input{width:18px;height:18px;min-height:0;accent-color:var(--blue)}
+.opts label:has(input:checked){border-color:var(--blue);background:var(--peri)}
+.done{display:flex;flex-direction:column;gap:14px;padding:20px 0}
+.done[hidden]{display:none}
+.done .big{font:900 56px/.9 var(--display);color:var(--blue)}
+</style>
+<section class="band blue contact">
+  <div class="wrap">
+    <div class="c-info">
+      <h1>Let's make your next ad.</h1>
+      <p class="lead">Tell us what you're launching and when. We reply within one working day with a first idea and a price range.</p>
+      <div class="c-list">
+        <div class="c-item"><small>Email</small><a href="mailto:hello@northreel.in">hello@northreel.in</a></div>
+        <div class="c-item"><small>Phone and WhatsApp</small><a href="tel:+919800000000">+91 98000 00000</a></div>
+        <div class="c-item"><small>Studio</small><span>Salt Lake Sector V, Kolkata</span></div>
+        <div class="c-item"><small>Hours</small><span>Mon to Sat, 10 am to 7 pm</span></div>
+      </div>
+      <p class="sample">Sample contact details — replace with yours.</p>
+    </div>
+
+    <form class="c-form" id="cform" novalidate>
+      <div id="fields" style="display:flex;flex-direction:column;gap:20px">
+        <h2>Project brief</h2>
+        <div class="pair">
+          <div class="f"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required><span class="msg"></span></div>
+          <div class="f"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+        </div>
+        <div class="pair">
+          <div class="f"><label for="company">Brand or company</label><input id="company" name="company" autocomplete="organization"></div>
+          <div class="f"><label for="budget">Budget</label>
+            <select id="budget" name="budget">
+              <option value="">Choose a range</option>
+              <option>Under ₹50,000</option>
+              <option>₹50,000 to ₹2 lakh</option>
+              <option>₹2 lakh to ₹5 lakh</option>
+              <option>Above ₹5 lakh</option>
+            </select></div>
+        </div>
+        <fieldset class="f">
+          <legend>What do you need?</legend>
+          <div class="opts">
+            <label><input type="checkbox" name="need" value="Ad film">Ad film</label>
+            <label><input type="checkbox" name="need" value="Reels">Reels</label>
+            <label><input type="checkbox" name="need" value="Social media">Social media</label>
+            <label><input type="checkbox" name="need" value="Paid ads">Paid ads</label>
+          </div>
+        </fieldset>
+        <div class="f"><label for="message">Tell us about the project</label><textarea id="message" name="message" placeholder="What are you launching, who is it for, and when does it go live?" required></textarea><span class="msg"></span></div>
+        <button class="btn solid" type="submit" style="align-self:flex-start">Send brief</button>
+      </div>
+      <div class="done" id="done" hidden role="status">
+        <span class="big">Brief ready</span>
+        <p>This form isn't connected to an inbox yet, so nothing was sent. In Framer, replace it with a Framer Form to receive briefs by email.</p>
+        <button class="btn" type="button" id="again" style="align-self:flex-start">Edit brief</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div class="col"><span class="big">Northreel</span><small>Ad films, reels and social campaigns.</small></div>
+      <div class="col"><small>Pages</small><a href="#home">Home</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
+      <div class="col"><small>Follow</small><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a></div>
+      <div class="col"><small>Studio</small><span>Salt Lake Sector V<br>Kolkata, India</span><span>hello@northreel.in</span></div>
+    </div>
+    <div class="bottom"><small>© 2026 Northreel. Sample name and contact details — replace with yours.</small><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><small>Back to top</small></a></div>
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   YOUR WORK LIST — edit this array to add, remove or reorder videos.
+   Paste any YouTube, Instagram (post / reel) or Facebook video link.
+   The site works out the platform and the player by itself.
+   ------------------------------------------------------------------ */
+const WORKS = [
+  { title: "Big Buck Bunny — launch film", client: "Sample: Blender Studio open film", category: "Ad film",       url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" },
+  { title: "Sintel — brand story cut",      client: "Sample: Blender Studio open film", category: "Brand story",  url: "https://youtu.be/eRsGyueVLvQ" },
+  { title: "Tears of Steel — teaser",       client: "Sample: Blender Studio open film", category: "Teaser",       url: "https://www.youtube.com/watch?v=R6MlUcmOul8" },
+  { title: "Spring — mood film",            client: "Sample: Blender Studio open film", category: "Mood film",    url: "https://www.youtube.com/watch?v=WhWc3b3KhnY" },
+  { title: "Festive offer reel",            client: "Add your Instagram reel link",     category: "Reel",         url: "" , platform: "instagram" },
+  { title: "Product drop carousel",         client: "Add your Instagram post link",     category: "Social post",  url: "" , platform: "instagram" },
+  { title: "Store opening video ad",        client: "Add your Facebook video link",     category: "Video ad",     url: "" , platform: "facebook" }
+];
+
+/* ---------------- Link → embed player ---------------- */
+function parseLink(raw) {
+  const url = (raw || "").trim();
+  if (!url) return null;
+  let u;
+  try { u = new URL(url.startsWith("http") ? url : "https://" + url); } catch (e) { return null; }
+  const host = u.hostname.replace(/^www\.|^m\./, "");
+
+  if (host === "youtu.be" || host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+    let id = "", vertical = false;
+    if (host === "youtu.be") id = u.pathname.slice(1);
+    else if (u.searchParams.get("v")) id = u.searchParams.get("v");
+    else {
+      const m = u.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{6,})/);
+      if (m) { id = m[2]; vertical = m[1] === "shorts"; }
+    }
+    id = (id || "").split(/[/?&]/)[0];
+    if (!/^[\w-]{6,}$/.test(id)) return null;
+    return { platform: "youtube", vertical,
+      embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0",
+      thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", open: url };
+  }
+  if (host.endsWith("instagram.com")) {
+    const m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/);
+    if (!m) return null;
+    const kind = m[1] === "reels" ? "reel" : m[1];
+    return { platform: "instagram", vertical: true,
+      embed: "https://www.instagram.com/" + kind + "/" + m[2] + "/embed", open: url };
+  }
+  if (host.endsWith("facebook.com") || host === "fb.watch") {
+    const vertical = /\/reel\//.test(u.pathname);
+    return { platform: "facebook", vertical,
+      embed: "https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=" + encodeURIComponent(url), open: url };
+  }
+  return null;
+}
+
+const PLATFORM_NAME = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook" };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------------- Card markup ---------------- */
+function cardHTML(w, i) {
+  const p = parseLink(w.url);
+  const platform = p ? p.platform : (w.platform || "youtube");
+  const thumb = p && p.thumb ? ' style="background-image:url(' + esc(p.thumb) + ')"' : "";
+  return '<button class="work-card ' + platform + '" type="button" data-i="' + i + '" data-platform="' + platform + '">' +
+    '<span class="poster"' + thumb + '><span class="play" aria-hidden="true"></span>' +
+    '<span class="tag">' + PLATFORM_NAME[platform] + '</span></span>' +
+    '<span class="meta"><span class="cat">' + esc(w.category) + '</span>' +
+    '<span class="wt">' + esc(w.title) + '</span>' +
+    '<span class="cl">' + esc(w.client) + '</span></span></button>';
+}
+
+/* ---------------- Player modal ---------------- */
+function ensureModal() {
+  let m = document.getElementById("player");
+  if (m) return m;
+  m = document.createElement("div");
+  m.id = "player";
+  m.className = "player";
+  m.hidden = true;
+  m.innerHTML =
+    '<div class="player-box" role="dialog" aria-modal="true" aria-labelledby="player-title">' +
+      '<div class="player-head"><span class="live"><span class="dot"></span></span>' +
+      '<h3 id="player-title"></h3><button class="x" type="button" aria-label="Close player">✕</button></div>' +
+      '<div class="frame"></div>' +
+      '<div class="player-foot"><span class="note"></span><a class="btn solid open" target="_blank" rel="noopener">Open original</a></div>' +
+    '</div>';
+  document.body.appendChild(m);
+  m.addEventListener("click", e => { if (e.target === m || e.target.closest(".x")) closePlayer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) closePlayer(); });
+  return m;
+}
+let lastFocus = null;
+function openPlayer(title, url, fallbackPlatform) {
+  const m = ensureModal();
+  const p = parseLink(url);
+  const frame = m.querySelector(".frame");
+  const note = m.querySelector(".note");
+  const open = m.querySelector(".open");
+  m.querySelector("#player-title").textContent = title;
+  frame.className = "frame";
+  if (p) {
+    frame.classList.add(p.vertical ? "tall" : "wide");
+    frame.innerHTML = '<iframe src="' + esc(p.embed) + '" title="' + esc(title) +
+      '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+    note.textContent = "Playing from " + PLATFORM_NAME[p.platform] + ". If it stays blank, the post may be private.";
+    open.href = p.open; open.hidden = false;
+    open.textContent = "Open on " + PLATFORM_NAME[p.platform];
+  } else {
+    frame.classList.add("wide", "empty");
+    frame.innerHTML = '<p>No link yet. Paste a public ' + (PLATFORM_NAME[fallbackPlatform] || "video") +
+      ' link into <code>works.js</code> and it will play here.</p>';
+    note.textContent = "";
+    open.hidden = true;
+  }
+  lastFocus = document.activeElement;
+  m.hidden = false;
+  document.body.style.overflow = "hidden";
+  m.querySelector(".x").focus();
+}
+function closePlayer() {
+  const m = document.getElementById("player");
+  if (!m) return;
+  m.querySelector(".frame").innerHTML = "";
+  m.hidden = true;
+  document.body.style.overflow = "";
+  if (lastFocus) lastFocus.focus();
+}
+
+</script>
+<script>
+
+{
+  const box = document.getElementById("featured");
+  box.innerHTML = WORKS.slice(0, 3).map(cardHTML).join("");
+  box.addEventListener("click", e => {
+    const c = e.target.closest(".work-card"); if (!c) return;
+    const w = WORKS[+c.dataset.i];
+    openPlayer(w.title, w.url, c.dataset.platform);
+  });
+}
+
+
+{
+  const grid = document.getElementById("grid");
+  const filters = document.getElementById("filters");
+  const platformOf = w => { const p = parseLink(w.url); return p ? p.platform : (w.platform || "youtube"); };
+  const opts = ["all", "youtube", "instagram", "facebook"];
+  let current = "all";
+  try { const s = sessionStorage.getItem("nr-filter"); if (opts.includes(s)) current = s; } catch (e) {}
+
+  function render() {
+    filters.innerHTML = opts.map(o => {
+      const n = o === "all" ? WORKS.length : WORKS.filter(w => platformOf(w) === o).length;
+      const name = o === "all" ? "All" : PLATFORM_NAME[o];
+      return '<button type="button" class="chip" data-f="' + o + '" aria-pressed="' + (o === current) + '">' + name + ' <i>' + n + '</i></button>';
+    }).join("");
+    const list = WORKS.map((w, i) => ({ w, i })).filter(x => current === "all" || platformOf(x.w) === current);
+    grid.innerHTML = list.length
+      ? list.map(x => cardHTML(x.w, x.i)).join("")
+      : '<p class="empty-msg">No ' + PLATFORM_NAME[current] + ' videos yet. Add one in works.js.</p>';
+  }
+  filters.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    current = b.dataset.f;
+    try { sessionStorage.setItem("nr-filter", current); } catch (e) {}
+    render();
+  });
+  grid.addEventListener("click", e => {
+    const c = e.target.closest(".work-card"); if (!c) return;
+    const w = WORKS[+c.dataset.i];
+    openPlayer(w.title, w.url, c.dataset.platform);
+  });
+  document.getElementById("tryForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = document.getElementById("tryUrl").value;
+    const err = document.getElementById("tryErr");
+    if (!parseLink(v)) { err.textContent = "That doesn't look like a YouTube, Instagram or Facebook video link."; return; }
+    err.textContent = "";
+    openPlayer("Link preview", v);
+  });
+  render();
+}
+
+
+{
+  const form = document.getElementById("cform");
+  const fields = document.getElementById("fields");
+  const done = document.getElementById("done");
+  const rules = {
+    name: v => v.trim() ? "" : "Enter your name.",
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : "Enter an email like name@brand.com.",
+    message: v => v.trim().length >= 10 ? "" : "Add a line or two about the project."
+  };
+  const check = id => {
+    const el = document.getElementById(id);
+    const m = rules[id](el.value);
+    el.classList.toggle("bad", !!m);
+    el.setAttribute("aria-invalid", m ? "true" : "false");
+    el.parentElement.querySelector(".msg").textContent = m;
+    return !m;
+  };
+  Object.keys(rules).forEach(id => document.getElementById(id).addEventListener("blur", () => check(id)));
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const ok = Object.keys(rules).map(check);
+    if (ok.includes(false)) { document.getElementById(Object.keys(rules)[ok.indexOf(false)]).focus(); return; }
+    fields.hidden = true; done.hidden = false;
+  });
+  document.getElementById("again").addEventListener("click", () => { done.hidden = true; fields.hidden = false; });
+}
+
+
+{
+  const pages=["home","work","contact"];
+  const titles={home:"Northreel — Ad agency",work:"Work — Northreel",contact:"Contact — Northreel"};
+  function show(){
+    let p=location.hash.slice(1); if(!pages.includes(p)) p="home";
+    document.querySelectorAll("[data-page]").forEach(el=>el.hidden=el.dataset.page!==p);
+    document.querySelectorAll(".links a:not(.btn)").forEach(a=>{ if(a.getAttribute("href")==="#"+p) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    document.title=titles[p];
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show); show();
+}
+</script>
+</body>
+</html>
